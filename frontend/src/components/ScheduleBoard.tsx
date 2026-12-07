@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getVietnamClockParts, isNowInRange } from '../lib/date';
 import type { AppSettings, DisplayTheme, FontScale, ScheduleItem } from '../types';
@@ -27,6 +28,10 @@ interface ThemeTokens {
   tickerBg: string;
   tickerText: string;
   activeHighlightBg: string;
+  activeHighlightPulseBg: string;
+  activeAccentColor: string;
+  activeAccentGlow: string;
+  activeSheenColor: string;
 }
 
 const THEME_MAP: Record<DisplayTheme, ThemeTokens> = {
@@ -45,7 +50,11 @@ const THEME_MAP: Record<DisplayTheme, ThemeTokens> = {
     borderColor: '#475569',
     tickerBg: '#084A83',
     tickerText: '#FFFFFF',
-    activeHighlightBg: '#DFF3E8',
+    activeHighlightBg: '#E3F5EB',
+    activeHighlightPulseBg: '#CCEFDB',
+    activeAccentColor: '#059669',
+    activeAccentGlow: 'rgba(5, 150, 105, 0.45)',
+    activeSheenColor: 'rgba(16, 185, 129, 0.14)',
   },
   red_admin: {
     wrapperBg: '#FFFFFF',
@@ -62,7 +71,11 @@ const THEME_MAP: Record<DisplayTheme, ThemeTokens> = {
     borderColor: '#7F1D1D',
     tickerBg: '#7F1D1D',
     tickerText: '#FEF08A',
-    activeHighlightBg: '#E4F2EB',
+    activeHighlightBg: '#E6F5ED',
+    activeHighlightPulseBg: '#CFEEDC',
+    activeAccentColor: '#059669',
+    activeAccentGlow: 'rgba(5, 150, 105, 0.42)',
+    activeSheenColor: 'rgba(16, 185, 129, 0.13)',
   },
   dark: {
     wrapperBg: '#0B1220',
@@ -79,7 +92,11 @@ const THEME_MAP: Record<DisplayTheme, ThemeTokens> = {
     borderColor: '#334155',
     tickerBg: '#0F1A3A',
     tickerText: '#FDE047',
-    activeHighlightBg: '#13382F',
+    activeHighlightBg: '#103129',
+    activeHighlightPulseBg: '#17493B',
+    activeAccentColor: '#34D399',
+    activeAccentGlow: 'rgba(52, 211, 153, 0.45)',
+    activeSheenColor: 'rgba(52, 211, 153, 0.14)',
   },
 };
 
@@ -563,6 +580,9 @@ export function ScheduleBoard({
             const isOngoing =
               settings.highlightCurrent &&
               !isPreview &&
+              item.status !== 'postponed' &&
+              item.status !== 'cancelled' &&
+              item.workDate === clock.dateStr &&
               isNowInRange(clock.hhmm, item.startTime, item.endTime);
 
             const rowBg = isOngoing
@@ -571,18 +591,45 @@ export function ScheduleBoard({
                 ? theme.rowEvenBg
                 : theme.rowOddBg;
 
+            const ongoingVars = isOngoing
+              ? ({
+                  '--ongoing-bg': theme.activeHighlightBg,
+                  '--ongoing-pulse-bg': theme.activeHighlightPulseBg,
+                  '--ongoing-accent-glow': theme.activeAccentGlow,
+                } as CSSProperties)
+              : undefined;
+
             return (
               <div
                 key={item.id}
-                className="grid min-h-0 w-full grid-cols-[19%_40%_18%_23%]"
+                className={`relative grid min-h-0 w-full grid-cols-[19%_40%_18%_23%] overflow-hidden ${
+                  isOngoing ? 'animate-ongoing-row' : ''
+                }`}
                 style={{
                   backgroundColor: rowBg,
                   borderBottom: isLast ? undefined : `1px solid ${theme.borderColor}`,
+                  ...ongoingVars,
                 }}
               >
+                {isOngoing && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="animate-ongoing-bar pointer-events-none absolute inset-y-0 left-0 z-20 w-[5px]"
+                      style={{ backgroundColor: theme.activeAccentColor }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="animate-ongoing-sheen pointer-events-none absolute inset-y-0 left-0 z-0 w-1/2"
+                      style={{
+                        background: `linear-gradient(90deg, transparent, ${theme.activeSheenColor}, transparent)`,
+                      }}
+                    />
+                  </>
+                )}
                 <div
                   data-fit-cell="true"
-                  className="flex min-h-0 min-w-0 flex-col overflow-hidden font-semibold break-words"
+                  className="relative z-10 flex min-h-0 min-w-0 flex-col overflow-hidden font-semibold break-words"
                   style={{
                     ...cellPadStyle,
                     borderRight: `1px solid ${theme.borderColor}`,
@@ -595,7 +642,7 @@ export function ScheduleBoard({
 
                 <div
                   data-fit-cell="true"
-                  className="flex min-h-0 min-w-0 flex-col overflow-hidden break-words"
+                  className="relative z-10 flex min-h-0 min-w-0 flex-col overflow-hidden break-words"
                   style={{
                     ...cellPadStyle,
                     borderRight: `1px solid ${theme.borderColor}`,
@@ -608,7 +655,7 @@ export function ScheduleBoard({
 
                 <div
                   data-fit-cell="true"
-                  className="flex min-h-0 min-w-0 flex-col items-center overflow-hidden text-center font-semibold tabular-nums"
+                  className="relative z-10 flex min-h-0 min-w-0 flex-col items-center overflow-hidden text-center font-semibold tabular-nums"
                   style={{
                     ...timePadStyle,
                     borderRight: `1px solid ${theme.borderColor}`,
@@ -621,7 +668,7 @@ export function ScheduleBoard({
 
                 <div
                   data-fit-cell="true"
-                  className="flex min-h-0 min-w-0 flex-col overflow-hidden break-words"
+                  className="relative z-10 flex min-h-0 min-w-0 flex-col overflow-hidden break-words"
                   style={cellPadStyle}
                 >
                   <div data-cell-inner="true" className="my-auto w-full">
