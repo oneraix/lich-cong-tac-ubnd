@@ -9,7 +9,6 @@ interface ScheduleBoardProps {
   now: Date;
   workDate: string;
   isPreview?: boolean;
-  connectionStatus?: 'connected' | 'reconnecting' | 'offline';
 }
 
 interface ThemeTokens {
@@ -333,7 +332,6 @@ export function ScheduleBoard({
   now,
   workDate,
   isPreview = false,
-  connectionStatus = 'connected',
 }: ScheduleBoardProps) {
   const theme = THEME_MAP[settings.theme] ?? THEME_MAP.sky_blue;
 
@@ -715,10 +713,10 @@ export function ScheduleBoard({
         </div>
       )}
 
-      {/* Thanh Ngày dương, Âm lịch & Đồng hồ ở cuối màn hình */}
+      {/* Thanh Đồng hồ, Ngày dương & Âm lịch ở cuối màn hình */}
       {settings.showDateTime && (
         <footer
-          className="flex w-full shrink-0 items-center justify-between gap-3 font-semibold"
+          className="flex w-full shrink-0 items-center gap-3 font-semibold"
           style={{
             backgroundColor: theme.subBarBg,
             color: theme.subBarText,
@@ -730,29 +728,30 @@ export function ScheduleBoard({
             lineHeight: 1.25,
           }}
         >
-          <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <div
+            aria-label={clock.timeStr}
+            className="inline-flex shrink-0 items-center font-bold tabular-nums select-none"
+          >
+            {clock.timeStr.split('').map((ch, idx) => (
+              <span
+                key={idx}
+                className="inline-block text-center"
+                style={{ width: ch === ':' ? '0.28em' : '0.58em' }}
+              >
+                {ch}
+              </span>
+            ))}
+          </div>
+          <span aria-hidden="true" className="shrink-0 opacity-45">
+            |
+          </span>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
             <span className="truncate">{clock.fullVietnameseDate}</span>
             {settings.showLunarDate && (
               <span className="opacity-95">({clock.lunarDate})</span>
             )}
           </div>
-          <div className="flex shrink-0 items-center">
-            <span className="font-bold tracking-wide tabular-nums">{clock.timeStr}</span>
-          </div>
         </footer>
-      )}
-
-      {/* Chỉ báo nhỏ kín đáo khi mất mạng */}
-      {!isPreview && connectionStatus !== 'connected' && (
-        <div
-          className={`pointer-events-none fixed left-3 rounded bg-amber-900/85 px-2.5 py-1 font-sans text-xs text-amber-100 shadow ${
-            settings.showDateTime ? 'bottom-12' : 'bottom-2'
-          }`}
-        >
-          {connectionStatus === 'offline'
-            ? 'Đang hiển thị bản lưu ngoại tuyến — tự kết nối lại...'
-            : 'Đang đồng bộ lại kết nối...'}
-        </div>
       )}
     </div>
   );

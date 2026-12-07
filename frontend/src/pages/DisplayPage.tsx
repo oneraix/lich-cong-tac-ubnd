@@ -29,9 +29,6 @@ export function DisplayPage() {
   const [serverOffsetMs, setServerOffsetMs] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const [loading, setLoading] = useState(true);
-  const [connectionStatus, setConnectionStatus] = useState<
-    'connected' | 'reconnecting' | 'offline'
-  >('connected');
   const [showControls, setShowControls] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -44,7 +41,6 @@ export function DisplayPage() {
     setSettings(data.settings);
     setWorkDate(data.workDate);
     setServerOffsetMs(new Date(data.serverTime).getTime() - Date.now());
-    setConnectionStatus('connected');
     setLoading(false);
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify(data));
@@ -65,7 +61,6 @@ export function DisplayPage() {
           setItems(parsed.items);
           setSettings(parsed.settings);
           setWorkDate(parsed.workDate);
-          setConnectionStatus('offline');
         }
       } catch {
         // ignore invalid cache
@@ -97,7 +92,6 @@ export function DisplayPage() {
         try {
           const payload = JSON.parse(event.data) as { event?: string };
           if (payload.event === 'connected' || payload.event === 'heartbeat') {
-            setConnectionStatus('connected');
             return;
           }
           if (
@@ -112,7 +106,6 @@ export function DisplayPage() {
       };
 
       source.onerror = () => {
-        setConnectionStatus((prev) => (prev === 'offline' ? 'offline' : 'reconnecting'));
         source?.close();
         if (!disposed) {
           reconnectTimer = window.setTimeout(connect, 5000);
@@ -217,7 +210,6 @@ export function DisplayPage() {
         settings={settings}
         now={now}
         workDate={workDate}
-        connectionStatus={connectionStatus}
       />
 
       {/* Nút điều khiển nổi nhẹ khi di chuột vào màn hình */}
