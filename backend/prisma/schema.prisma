@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model ScheduleItem {
+  id          Int      @id @default(autoincrement())
+  workDate    String
+  attendee    String
+  content     String
+  timeDisplay String
+  startTime   String?
+  endTime     String?
+  location    String
+  sortOrder   Int      @default(0)
+  status      String   @default("normal")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([workDate, sortOrder])
+}
+
+model AppSettings {
+  id               Int      @id @default(1)
+  bannerTitle      String   @default("LỊCH CÔNG TÁC CỦA THƯỜNG TRỰC ỦY BAN NHÂN DÂN XÃ")
+  theme            String   @default("sky_blue")
+  fontScale        String   @default("normal")
+  showDateTime     Boolean  @default(true)
+  showLunarDate    Boolean  @default(false)
+  highlightCurrent Boolean  @default(true)
+  autoPageSeconds  Int      @default(12)
+  rowsPerPage      Int      @default(0)
+  tickerEnabled    Boolean  @default(false)
+  tickerText       String   @default("")
+  updatedAt        DateTime @updatedAt
+}
+
+model AdminUser {
+  id           Int      @id @default(1)
+  username     String   @unique
+  passwordHash String
+  tokenVersion Int      @default(1)
+  updatedAt    DateTime @updatedAt
+}

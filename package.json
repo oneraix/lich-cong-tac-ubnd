@@ -1,0 +1,19 @@
+{
+  "name": "lich-cong-tac-ubnd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hệ thống trình chiếu lịch công tác hằng ngày của Thường trực UBND xã (NestJS + React)",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "prisma:generate": "npm --prefix backend run prisma:generate",
+    "prisma:push": "npm --prefix backend run prisma:push",
+    "dev:backend": "npm --prefix backend run start:dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "concurrently -n API,WEB -c cyan,green \"npm --prefix backend run start:dev\" \"npm --prefix frontend run dev\"",
+    "build": "npm --prefix frontend run build && npm --prefix backend run build",
+    "start": "npm --prefix backend run start:prod"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
