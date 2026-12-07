@@ -43,4 +43,4 @@ COPY --from=builder /app/frontend/dist ./frontend/dist
 
 EXPOSE 3000
 
-CMD ["npm", "--prefix", "backend", "run", "start:prod"]
+CMD ["npm", "--prefix", "backend", "run", "start:deploy"]

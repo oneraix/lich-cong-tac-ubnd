@@ -1,12 +1,7 @@
 name: CI/CD Deploy to Supabase & Railway
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+  # Manual trigger only: Railway builds directly from GitHub and Dockerfile syncs Prisma schema on boot.
   workflow_dispatch:
 
 concurrency:

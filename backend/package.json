@@ -7,6 +7,7 @@
     "start": "node scripts/with-require-esm.cjs nest start",
     "start:dev": "node scripts/with-require-esm.cjs nest start --watch",
     "start:prod": "node scripts/with-require-esm.cjs dist/main",
+    "start:deploy": "node scripts/start-deploy.cjs",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
     "prisma:seed": "ts-node prisma/seed.ts"
@@ -25,6 +26,7 @@
     "cookie-parser": "^1.4.7",
     "exceljs": "^4.4.0",
     "lich-cong-tac-ubnd": "file:..",
+    "prisma": "^6.19.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },
@@ -35,7 +37,6 @@
     "@types/express": "^5.0.0",
     "@types/multer": "^1.4.12",
     "@types/node": "^22.10.0",
-    "prisma": "^6.19.3",
     "ts-node": "^10.9.2",
     "typescript": "^5.7.3"
   }
